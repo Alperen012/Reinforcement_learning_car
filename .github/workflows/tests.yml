@@ -24,3 +24,40 @@ jobs:
       - run: pytest -q
         env:
           SDL_VIDEODRIVER: dummy
+
+  # What a new user does: a plain (non-editable) install, the CLI, and the Colab notebook.
+  # Runs outside the checkout so nothing is imported from the source tree by accident.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SDL_VIDEODRIVER: dummy
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Fresh install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install . ipython
+      - name: CLI
+        working-directory: ${{ runner.temp }}
+        run: |
+          racing-gym --help
+          racing-gym train -c "$GITHUB_WORKSPACE/configs/quickstart.toml" --timesteps 4000 --out runs
+          racing-gym evaluate runs/quickstart/seed0 heuristic --episodes 2
+      - name: Colab notebook (every code cell, %pip lines skipped)
+        working-directory: ${{ runner.temp }}
+        run: |
+          python - "$GITHUB_WORKSPACE/notebooks/racing_gym_colab.ipynb" <<'EOF'
+          import json, sys
+          g = {"__name__": "__main__"}
+          for i, c in enumerate(json.load(open(sys.argv[1], encoding="utf-8"))["cells"]):
+              if c["cell_type"] == "code":
+                  src = "".join(c["source"])
+                  exec(compile("\n".join(l for l in src.splitlines() if not l.lstrip().startswith("%")), f"cell {i}", "exec"), g)
+                  print(f"cell {i} ok", flush=True)
+          EOF
