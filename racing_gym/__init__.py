@@ -6,7 +6,7 @@ from .config import CarConfig, EnvConfig, ExperimentConfig, RewardConfig, load_c
 from .env import RaceEnv
 from .track import PRESETS, Track, make_track, random_track
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 if "RacingGym-v0" not in gym.registry:
     gym.register(id="RacingGym-v0", entry_point="racing_gym.env:RaceEnv")

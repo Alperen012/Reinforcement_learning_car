@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: correctness audit, domain randomisation
+## 0.3.0 (2026-11-29): correctness audit, domain randomisation
 
 ### Added
 - Domain randomisation (#4): `env.car_randomize = r` scales grip, max_speed and engine_accel by
