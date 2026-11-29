@@ -7,6 +7,8 @@
   independent factors in [1 - r, 1 + r] at every training reset. Off by default (existing runs are
   unchanged); evaluation and checkpoint selection always use the nominal car. Example:
   `configs/ppo_generalize_dr.toml`.
+- CI `smoke` job: a plain `pip install .` outside the checkout, the CLI (train, evaluate) and every
+  code cell of the Colab notebook.
 
 ### Fixed
 - `racing-gym evaluate` (and the README/challenge commands) evaluated on reset seeds 10,000+, the same
